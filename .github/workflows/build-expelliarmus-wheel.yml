@@ -1,0 +1,32 @@
+﻿name: Build expelliarmus wheel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-wheel:
+    runs-on: windows-2022
+
+    steps:
+      - name: Set up Python 3.12 x64
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+
+      - name: Build expelliarmus wheel
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip setuptools wheel build
+          mkdir wheelhouse
+          pip wheel --no-cache-dir --wheel-dir wheelhouse expelliarmus -v
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: expelliarmus-windows-python312-wheelhouse
+          path: wheelhouse/*.whl
